@@ -53,6 +53,7 @@ td:nth-child(2),th:nth-child(2){text-align:left;width:45%}
 td{border-top:2px solid var(--panel)}
 .many{font-size:2.9vh}.many td,.many th{padding:.5vh 2vh}
 .restart{position:fixed;left:5vw;bottom:1vh;background:none;color:var(--dim);font-size:2.2vh;padding:.4vh 1vh}
+.solo{margin-left:2vh}
 .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center}
 
 /* Phone */
@@ -184,7 +185,8 @@ function host(){
     range(4).forEach(function(){code+=L.charAt(Math.floor(Math.random()*L.length));});
     return {v:2,code:code,players:[],qs:[],i:0,phase:'lobby',answers:{},at:Date.now()};
   }
-  function pickQuestions(){
+  function pickQuestions(only){
+    if(only)return photoQuestions(range(3*PER_ROUND).map(function(){return null;}));
     var used=load('quiz-used-2')||[[],[],[]],out=[];
     BANK.forEach(function(bank,r){
       var left=range(bank.length).filter(function(n){return used[r].indexOf(n)<0;});
@@ -196,6 +198,9 @@ function host(){
       });
     });
     save('quiz-used-2',used);
+    return photoQuestions(out);
+  }
+  function photoQuestions(out){
     shuffle(PH).slice(0,10).forEach(function(p){
       var o=years(p.taken_year);
       out.push({q:'What year is this photo from?',o:o,c:o.indexOf(String(p.taken_year)),f:p.taken_year+(p.note?': '+p.note:''),id:p.id});
@@ -234,7 +239,7 @@ function host(){
   function elapsed(){return Date.now()-qStart;}
 
   function state(){
-    var cap=active()[0],s={ph:G.phase,i:G.i,rn:round(),cap:cap?cap.id:'',
+    var cap=active()[0],s={ph:G.phase,i:G.i,rn:round(),cap:cap?cap.id:'',only:!!G.only,
       pl:G.players.map(function(p){return {id:p.id,n:p.n,t:total(p),k:rank(p)};})};
     if(G.phase==='lobby'){s.np=PH.length;s.pm=photoMsg;}
     var q=G.qs[G.i];
@@ -267,8 +272,12 @@ function host(){
       p.r[round()]+=pts;G.res[p.id]={a:a.c,p:pts};
     });
   }
-  function next(){
-    if(G.phase==='lobby'){if(!G.players.length)return;G.qs=pickQuestions();G.i=0;go('intro');}
+  function next(only){
+    only=only===true;
+    if(G.phase==='lobby'){
+      if(!G.players.length||(only&&!PH.length))return;
+      G.only=only;G.qs=pickQuestions(only);G.i=only?3*PER_ROUND:0;go('intro');
+    }
     else if(G.phase==='board'){G.i++;go('intro');}
     else if(G.phase==='final'){G.players=active();G.players.forEach(function(p){p.r=[0,0,0,0];});G.i=0;go('lobby');}
   }
@@ -306,18 +315,18 @@ function host(){
       if(active().every(function(x){return G.answers[x.id];}))after(600,function(){go('reveal');});
     }
     if(ev==='unlock'&&G.phase==='lobby'&&typeof m.k==='string'){var u=active()[0];if(u&&u.id===p.id)loadPhotos(m.k.slice(0,60),function(){if(G.phase==='lobby')render();push();});}
-    if(ev==='next'&&m.ph===G.phase){var c=active()[0];if(c&&c.id===p.id)next();}
+    if(ev==='next'&&m.ph===G.phase){var c=active()[0];if(c&&c.id===p.id)next(m.only===true);}
   }
 
   function count(){if(countEl)countEl.textContent=Object.keys(G.answers).length+' of '+Math.max(active().length,Object.keys(G.answers).length)+' answered';}
   function focus(b){setTimeout(function(){b.focus();},50);return b;}
   function table(){
-    var rows=board(),t=el('table',rows.length>7?'many':''),done=round();
+    var rows=board(),t=el('table',rows.length>7?'many':''),cols=G.only?[3]:range(round()+1);
     t.appendChild(el('tr','',[el('th'),el('th','','Player')].concat(
-      ROUNDS.slice(0,done+1).map(function(r){return el('th','',r);}),el('th','','Total'))));
+      cols.map(function(r){return el('th','',ROUNDS[r]);}),el('th','','Total'))));
     rows.slice(0,14).forEach(function(p){
       t.appendChild(el('tr','',[el('td','gold',rank(p)),el('td','',p.n)].concat(
-        range(done+1).map(function(r){return el('td','dim',p.r[r]);}),el('td','gold',total(p)))));
+        cols.map(function(r){return el('td','dim',p.r[r]);}),el('td','gold',total(p)))));
     });
     return t;
   }
@@ -333,16 +342,17 @@ function host(){
       var link=location.origin+location.pathname+'?r='+G.code+(param('ws')?'&ws='+encodeURIComponent(param('ws')):'');
       var qr=qrcode(0,'M');qr.addData(link);qr.make();
       var box=el('div','qr');box.innerHTML=qr.createSvgTag({cellSize:4,margin:2,scalable:true});
-      var start=btn('go','Start the quiz',next);start.disabled=!G.players.length;
+      var start=btn('go',PH.length?'Start the quiz':'Start without photos',next);start.disabled=!G.players.length;
+      var solo=PH.length?btn('go solo','Photos only',function(){next(true);}):null;if(solo)solo.disabled=!G.players.length;
       v.appendChild(el('div','lobby',[box,el('div','',[
         el('h1','','Family Quiz'),
         el('p','dim','Scan with your phone camera to join'),
         el('p','code gold',G.code),
         el('div','names',G.players.length?G.players.map(function(p){return el('span','',p.n);}):el('p','dim','Waiting for players…')),
-        el('p','dim',PH.length?PH.length+' photos ready for the final round':'No photo round yet. Unlock it on the first player’s phone.'),el('br'),
-        focus(start)])]));
+        el('p','dim',PH.length?PH.length+' photos ready for the final round':'Photo round locked. The first player to join needs to enter the passcode on their phone.'),el('br'),
+        focus(start),solo])]));
     }else if(G.phase==='intro'){
-      v.appendChild(el('div','mid',[el('p','gold','Round '+(round()+1)+' of '+(count3()?4:3)),el('h1','',ROUNDS[round()]),
+      v.appendChild(el('div','mid',[el('p','gold',G.only?'Photo round':'Round '+(round()+1)+' of '+(count3()?4:3)),el('h1','',ROUNDS[round()]),
         el('p','dim',(round()===3?count3()+' photos':'5 questions')+'. Faster right answers score more.')]));
     }else if(G.phase==='question'||G.phase==='reveal'){
       var rev=G.phase==='reveal';
@@ -413,7 +423,7 @@ function player(room){
   function unlock(){
     if(S.np)return el('p','dim gap',S.np+' photos are ready for the final round.');
     var inp=el('input');inp.placeholder='Photo passcode';inp.setAttribute('aria-label','Photo passcode');inp.setAttribute('autocapitalize','none');
-    var b=el('button','go','Unlock photos'),f=el('form','gap',[el('p','dim',S.pm||'Want the photo round? Enter the passcode first.'),inp,b]);
+    var b=el('button','go','Unlock photos'),f=el('form','gap',[el('p','dim',S.pm||'Enter the passcode to add the photo round.'),inp,b]);
     f.onsubmit=function(e){e.preventDefault();if(!inp.value.trim())return;
       b.textContent='Loading…';setTimeout(function(){b.textContent='Unlock photos';},8000);
       net.send('unlock',{id:me.id,k:inp.value.trim()});};
@@ -442,8 +452,8 @@ function player(room){
     function nextBtn(label){return cap?btn('go',label,function(){net.send('next',{id:me.id,ph:S.ph});}):null;}
     if(S.ph!=='lobby')put(el('div','top',[el('span','',p.n),el('span','gold',p.t+' points')]));
     if(S.ph==='lobby')put(el('h1','','You’re in, '+p.n+'!'),
-      el('p','dim',cap?'You’re the quizmaster. Start when everyone has joined.':'Watch the TV. The quiz starts soon.'),nextBtn('Start the quiz'),cap?unlock():null);
-    if(S.ph==='intro')put(el('p','gold','Round '+(S.rn+1)),el('h1','',ROUNDS[S.rn]),el('p','dim','Get ready…'));
+      el('p','dim',cap?'You’re the quizmaster.'+(S.np?' Start when everyone has joined.':''):'Watch the TV. The quiz starts soon.'),S.np?nextBtn('Start the quiz'):null,cap&&S.np?btn('go','Photos only',function(){net.send('next',{id:me.id,ph:S.ph,only:true});}):null,cap?unlock():null,S.np?null:nextBtn('Start without photos'));
+    if(S.ph==='intro')put(el('p','gold',S.only?'Photo round':'Round '+(S.rn+1)),el('h1','',ROUNDS[S.rn]),el('p','dim','Get ready…'));
     if(S.ph==='question')put(el('p','q',S.q),el('div','pick',S.o.map(function(o,n){
       var b=btn('a'+n+(mine&&mine.c===n?' mine':''),[el('span','sym',SYM[n]),o],function(){
         if(mine||Date.now()-start.t>QTIME)return;
