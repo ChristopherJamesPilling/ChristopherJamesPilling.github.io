@@ -1,0 +1,412 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Family Quiz</title>
+<!-- Runs in smart-TV browsers, so it sticks to older JavaScript and CSS. -->
+<style>
+:root{--bg:#12263a;--panel:#1d3850;--ink:#fff8e7;--dim:#b3c5d3;--gold:#ffc94d;--a:#d8443c;--b:#1f78c8;--c:#a86400;--d:#26844a}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:var(--bg);color:var(--ink);font-family:"Trebuchet MS","Avenir Next",Avenir,"Segoe UI",Roboto,sans-serif;font-weight:700}
+h1,h2,p{margin:0}
+button,input{font:inherit;color:inherit;border:0}
+button{cursor:pointer}
+button:focus{outline:.2em solid #fff;outline-offset:.15em}
+.go{background:var(--gold);color:#12263a;border-radius:.5em;padding:.6em 1.4em}
+.go:disabled{opacity:.4}
+.dim{color:var(--dim);font-weight:400}
+.gold{color:var(--gold)}
+.a0{background:var(--a)}.a1{background:var(--b)}.a2{background:var(--c)}.a3{background:var(--d)}
+.sym{display:inline-block;margin-right:.6em}
+.err{background:#7d1f1a;padding:.5em 1em;position:fixed;left:0;right:0;top:0;text-align:center;z-index:5;font-size:1rem}
+
+/* TV */
+.tv{height:100vh;padding:5vh 5vw;font-size:3.6vh;display:flex;flex-direction:column;overflow:hidden}
+.tv h1{font-size:9vh;line-height:1.1}
+.lobby{display:grid;grid-template-columns:62vh 1fr;grid-gap:5vw;flex:1;align-items:center}
+.qr{background:#fff;border-radius:2vh;padding:2vh;width:62vh;height:62vh}
+.qr svg{display:block;width:100%;height:100%}
+.code{font-size:8vh;letter-spacing:.15em}
+.names{margin:3vh 0;min-height:14vh}
+.names span{display:inline-block;background:var(--panel);border-radius:1vh;padding:.8vh 2vh;margin:0 1vh 1vh 0}
+.mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center}
+.top{display:flex;justify-content:space-between;align-items:center}
+.clock{font-size:8vh;min-width:2em;text-align:right;line-height:1}
+.bar{height:1.4vh;background:var(--panel);border-radius:1vh;margin-top:2vh;overflow:hidden}
+.bar i{display:block;height:100%;width:100%;background:var(--gold);transform-origin:left}
+.question{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;font-size:7vh;line-height:1.2}
+.opts{display:grid;grid-template-columns:1fr 1fr;grid-gap:2vh}
+.opts div{border-radius:1.5vh;padding:0 3vh;height:14vh;display:flex;align-items:center;font-size:4.6vh}
+.opts .n{margin-left:auto;padding-left:1em}
+.opts .wrong{opacity:.28}
+.fact{text-align:center;min-height:6vh;margin-top:2vh}
+table{width:100%;border-collapse:collapse;margin:3vh 0;font-size:4.2vh}
+th{font-size:2.8vh;color:var(--dim);font-weight:400}
+td,th{padding:1vh 2vh;text-align:right}
+td:nth-child(2),th:nth-child(2){text-align:left;width:45%}
+td{border-top:2px solid var(--panel)}
+.many{font-size:2.9vh}.many td,.many th{padding:.5vh 2vh}
+.foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center}
+
+/* Phone */
+.ph{min-height:100%;max-width:520px;margin:0 auto;padding:24px 18px;font-size:20px;display:flex;flex-direction:column}
+.ph h1{font-size:38px;line-height:1.15;margin-bottom:12px}
+.ph input{display:block;width:100%;background:var(--panel);border-radius:10px;padding:16px;margin:10px 0 18px;font-size:22px}
+.ph .go{width:100%;padding:18px;margin-top:18px}
+.ph .top{font-size:17px;margin-bottom:14px}
+.ph .q{font-size:22px;line-height:1.3;margin-bottom:16px}
+.pick{flex:1;display:grid;grid-template-columns:1fr;grid-gap:12px}
+.pick button{border-radius:12px;padding:14px 18px;text-align:left;font-size:21px;min-height:76px}
+.pick button:disabled{opacity:.3}
+.pick button.mine{opacity:1;outline:4px solid #fff}
+.huge{font-size:64px;line-height:1.1}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<script src="quiz-qr.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ---------- Live connection settings (the publishable key is meant to be public) ---------- */
+var SB_URL='', SB_KEY='';
+
+/* ---------- Questions: first option is the right answer; order is shuffled in play ---------- */
+var ROUNDS=['General knowledge','Geography','Random'];
+var BANK=[[
+ ['Which element has the chemical symbol W?',['Tungsten','Titanium','Tin','Tellurium'],'The W comes from its other name, wolfram.'],
+ ['Who painted The Night Watch?',['Rembrandt','Johannes Vermeer','Vincent van Gogh','Frans Hals'],'It hangs in the Rijksmuseum in Amsterdam.'],
+ ['In which year did the Berlin Wall fall?',['1989','1987','1990','1991'],'It was opened on 9 November 1989.'],
+ ['Which planet has the shortest day?',['Jupiter','Mercury','Mars','Neptune'],'Jupiter spins once in just under 10 hours.'],
+ ['Who wrote Frankenstein?',['Mary Shelley','Bram Stoker','Emily Brontë','Edgar Allan Poe'],'She began writing it aged 18.'],
+ ['How many bones does a typical adult human have?',['206','186','226','246'],'Babies have more. Some fuse as we grow.'],
+ ['Which Shakespeare play features the magician Prospero?',['The Tempest','Macbeth','Twelfth Night','King Lear'],'He is the exiled Duke of Milan.'],
+ ['Which gas makes up most of Earth\'s atmosphere?',['Nitrogen','Oxygen','Carbon dioxide','Argon'],'It is about 78% of dry air.'],
+ ['What number is the Roman numeral D?',['500','50','100','1000'],'C is 100 and M is 1000.'],
+ ['How many strings does a standard violin have?',['4','5','6','3'],'They are tuned to G, D, A and E.']
+],[
+ ['What is the capital of Australia?',['Canberra','Sydney','Melbourne','Perth'],'It was purpose-built as the capital.'],
+ ['Counting overseas territories, which country has the most time zones?',['France','Russia','United States','United Kingdom'],'France has 12, thanks to its territories.'],
+ ['Which river flows through Budapest?',['Danube','Rhine','Elbe','Vistula'],'It divides Buda from Pest.'],
+ ['Mount Kilimanjaro is in which country?',['Tanzania','Kenya','Uganda','Ethiopia'],'It is the highest mountain in Africa.'],
+ ['What is the largest US state by area?',['Alaska','Texas','California','Montana'],'It is more than twice the size of Texas.'],
+ ['Which African country was once known as Abyssinia?',['Ethiopia','Sudan','Somalia','Ghana'],'Its capital is Addis Ababa.'],
+ ['Which country has coasts on both the Caspian Sea and the Persian Gulf?',['Iran','Iraq','Turkey','Saudi Arabia'],'The Caspian is to its north and the Gulf to its south.'],
+ ['What is the capital of New Zealand?',['Wellington','Auckland','Christchurch','Dunedin'],'It sits at the southern tip of the North Island.'],
+ ['Which strait separates Spain from Morocco?',['Gibraltar','Bosphorus','Hormuz','Messina'],'It is about 14 km wide at its narrowest.'],
+ ['What is the smallest country in the world by area?',['Vatican City','Monaco','San Marino','Liechtenstein'],'It covers less than half a square kilometre.']
+],[
+ ['What is a group of flamingos called?',['A flamboyance','A blush','A parade','A balance'],'Well, look at them.'],
+ ['What shape is wombat poo?',['Cubes','Spirals','Rings','Pyramids'],'Wombats are the only animals known to do this.'],
+ ['What is the national animal of Scotland?',['Unicorn','Red deer','Golden eagle','Highland cow'],'It has been a Scottish symbol for centuries.'],
+ ['Which of these is NOT a reindeer in "A Visit from St. Nicholas"?',['Rudolph','Comet','Vixen','Cupid'],'Rudolph only arrived in 1939.'],
+ ['Botanically, which of these is a berry?',['Banana','Strawberry','Raspberry','Blackberry'],'The three with "berry" in the name are not.'],
+ ['Which company began by making playing cards in 1889?',['Nintendo','Hasbro','Sega','Mattel'],'It started out in Kyoto, Japan.'],
+ ['What colour is a polar bear\'s skin?',['Black','White','Pink','Grey'],'The fur is see-through and only looks white.'],
+ ['How many hearts does an octopus have?',['3','1','2','8'],'It has blue blood too.'],
+ ['Arachibutyrophobia is the fear of what sticking to the roof of your mouth?',['Peanut butter','Toffee','Chewing gum','Honey'],'Try saying it with a mouthful.'],
+ ['How many dots are there in total on two standard dice?',['42','36','40','48'],'Each one has 21.']
+]];
+var PER_ROUND=5, QTIME=20000, GRACE=1200, SYM=['▲','◆','●','■'];
+
+/* ---------- Helpers ---------- */
+var app=document.getElementById('app');
+function el(tag,cls,kids){
+  var e=document.createElement(tag); if(cls)e.className=cls;
+  if(kids!=null)[].concat(kids).forEach(function(k){
+    if(k!=null)e.appendChild(typeof k==='object'?k:document.createTextNode(String(k)));});
+  return e;
+}
+function btn(cls,label,fn){var b=el('button',cls,label);b.onclick=fn;return b;}
+function show(e){app.textContent='';app.appendChild(e);}
+function load(k){try{return JSON.parse(localStorage.getItem(k));}catch(e){return null;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+function shuffle(a){a=a.slice();for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1)),t=a[i];a[i]=a[j];a[j]=t;}return a;}
+function param(n){var m=new RegExp('[?&]'+n+'=([^&]*)').exec(location.search);return m?decodeURIComponent(m[1]):'';}
+function range(n){var a=[];for(var i=0;i<n;i++)a.push(i);return a;}
+var banner=null;
+function trouble(msg){
+  if(banner){banner.parentNode.removeChild(banner);banner=null;}
+  if(msg){banner=el('div','err',msg);document.body.appendChild(banner);}
+}
+
+/* ---------- Realtime channel: Supabase broadcast, no tables ---------- */
+function connect(room,onMsg,onUp){
+  var ws,ref=0,topic='realtime:quiz-'+room,up=false,joinRef,lastIn=0,timer=null;
+  var local=/^(localhost|127\.0\.0\.1)$/.test(location.hostname)&&param('ws');
+  var url=local||(SB_URL.replace(/^http/,'ws')+'/realtime/v1/websocket?vsn=1.0.0&apikey='+SB_KEY);
+  function raw(t,ev,p){if(ws&&ws.readyState===1)ws.send(JSON.stringify({topic:t,event:ev,payload:p,ref:String(++ref),join_ref:joinRef}));}
+  function open(){
+    timer=null;up=false;lastIn=Date.now();
+    var s=ws=new WebSocket(url);
+    s.onopen=function(){joinRef=String(ref+1);
+      raw(topic,'phx_join',{config:{broadcast:{self:false,ack:false},presence:{key:''},postgres_changes:[],private:false}});};
+    s.onmessage=function(e){
+      if(s!==ws)return;
+      lastIn=Date.now();
+      var m;try{m=JSON.parse(e.data);}catch(x){return;}
+      if(m.topic!==topic)return;
+      if(m.event==='phx_reply'&&m.ref===joinRef){
+        if(m.payload.status==='ok'){up=true;trouble('');onUp();}else s.close();
+      }else if(m.event==='broadcast'&&m.payload)onMsg(m.payload.event,m.payload.payload||{});
+      else if(m.event==='phx_error'||m.event==='phx_close')s.close();
+    };
+    s.onclose=function(){if(s===ws)retry();};
+  }
+  function retry(){up=false;trouble('Reconnecting…');if(!timer)timer=setTimeout(open,1500);}
+  setInterval(function(){
+    raw('phoenix','heartbeat',{});
+    if(!timer&&Date.now()-lastIn>25000){var old=ws;ws=null;try{old.close();}catch(e){}retry();}
+  },10000);
+  document.addEventListener('visibilitychange',function(){
+    if(!document.hidden&&!timer&&(!ws||ws.readyState>1))retry();});
+  if(!local&&!SB_URL){trouble('The live connection has not been set up yet.');return {send:function(){}};}
+  open();
+  return {send:function(ev,p){if(up)raw(topic,'broadcast',{type:'broadcast',event:ev,payload:p});}};
+}
+
+/* ================= TV ================= */
+function host(){
+  var G=load('quiz-host'),net,qStart=0,timers=[],clockEl,barEl,countEl,lastTick=0;
+  if(!G||Date.now()-G.at>3*3600000||G.phase==='final')G=fresh();
+
+  function fresh(){
+    var L='BCDFGHJKLMNPQRSTVWXZ',code='';
+    range(4).forEach(function(){code+=L.charAt(Math.floor(Math.random()*L.length));});
+    return {code:code,players:[],qs:[],i:0,phase:'lobby',answers:{},at:Date.now()};
+  }
+  function pickQuestions(){
+    var used=load('quiz-used')||[[],[],[]],out=[];
+    BANK.forEach(function(bank,r){
+      var left=range(bank.length).filter(function(n){return used[r].indexOf(n)<0;});
+      if(left.length<PER_ROUND){used[r]=[];left=range(bank.length);}
+      shuffle(left).slice(0,PER_ROUND).forEach(function(n){
+        used[r].push(n);
+        var order=shuffle([0,1,2,3]);
+        out.push({q:bank[n][0],o:order.map(function(x){return bank[n][1][x];}),c:order.indexOf(0),f:bank[n][2]});
+      });
+    });
+    save('quiz-used',used);
+    return out;
+  }
+  function round(){return Math.floor(G.i/PER_ROUND);}
+  function find(id){return G.players.filter(function(p){return p.id===id;})[0];}
+  function active(){return G.players.filter(function(p){return Date.now()-(p.seen||0)<16000;});}
+  function total(p){return p.r[0]+p.r[1]+p.r[2];}
+  function board(){return G.players.slice().sort(function(a,b){return total(b)-total(a);});}
+  function rank(p){return 1+G.players.filter(function(x){return total(x)>total(p);}).length;}
+  function after(ms,fn){timers.push(setTimeout(fn,ms));}
+  function elapsed(){return Date.now()-qStart;}
+
+  function state(){
+    var cap=active()[0],s={ph:G.phase,i:G.i,rn:round(),cap:cap?cap.id:'',
+      pl:G.players.map(function(p){return {id:p.id,n:p.n,t:total(p),k:rank(p)};})};
+    var q=G.qs[G.i];
+    if(G.phase==='question'){s.q=q.q;s.o=q.o;s.el=elapsed();s.done=Object.keys(G.answers);}
+    if(G.phase==='reveal'){s.c=q.c;s.o=q.o;s.res=G.res;}
+    return s;
+  }
+  function push(){if(net)net.send('state',state());}
+  function go(phase){
+    timers.forEach(clearTimeout);timers=[];
+    G.phase=phase;G.at=Date.now();
+    if(phase==='question'){G.answers={};qStart=Date.now();}
+    if(phase==='reveal')score();
+    save('quiz-host',G);
+    render();push();schedule();
+  }
+  function schedule(){
+    if(G.phase==='intro')after(4500,function(){go('question');});
+    if(G.phase==='question')after(QTIME+GRACE,function(){go('reveal');});
+    if(G.phase==='reveal')after(7000,function(){
+      if((G.i+1)%PER_ROUND===0)go(G.i+1===G.qs.length?'final':'board');
+      else{G.i++;go('question');}
+    });
+  }
+  function score(){
+    var q=G.qs[G.i];G.res={};
+    G.players.forEach(function(p){
+      var a=G.answers[p.id];if(!a)return;
+      var ok=a.c===q.c,pts=ok?Math.round(1000-500*a.ms/QTIME):0;
+      p.r[round()]+=pts;G.res[p.id]={a:a.c,p:pts};
+    });
+  }
+  function next(){
+    if(G.phase==='lobby'){if(!G.players.length)return;G.qs=pickQuestions();G.i=0;go('intro');}
+    else if(G.phase==='board'){G.i++;go('intro');}
+    else if(G.phase==='final'){G.players=active();G.players.forEach(function(p){p.r=[0,0,0];});G.i=0;go('lobby');}
+  }
+  function newRoom(){localStorage.removeItem('quiz-host');location.reload();}
+
+  function onMsg(ev,m){
+    if(typeof m.id!=='string')return;
+    var p=find(m.id);
+    if(ev==='hello'){
+      if(!p){
+        if(G.players.length>=20)return;
+        var base=String(m.n||'Player').trim().slice(0,14)||'Player',n=base,k=2;
+        while(G.players.some(function(x){return x.n.toLowerCase()===n.toLowerCase();}))n=base+' '+k++;
+        p={id:m.id.slice(0,40),n:n,r:[0,0,0]};G.players.push(p);
+        p.seen=Date.now();save('quiz-host',G);
+        if(G.phase==='lobby')render();
+        push();
+      }
+      p.seen=Date.now();
+    }
+    if(!p)return;
+    if(ev==='answer'&&G.phase==='question'&&m.i===G.i&&!G.answers[p.id]&&[0,1,2,3].indexOf(m.c)>=0){
+      p.seen=Date.now();
+      // The phone's own stopwatch keeps slow Wi-Fi from costing points.
+      var ms=Math.max(0,Math.min(Number(m.ms)||0,elapsed(),QTIME));
+      G.answers[p.id]={c:m.c,ms:ms};
+      count();push();
+      if(active().every(function(x){return G.answers[x.id];}))after(600,function(){go('reveal');});
+    }
+    if(ev==='next'&&m.ph===G.phase){var c=active()[0];if(c&&c.id===p.id)next();}
+  }
+
+  function count(){if(countEl)countEl.textContent=Object.keys(G.answers).length+' of '+Math.max(active().length,Object.keys(G.answers).length)+' answered';}
+  function focus(b){setTimeout(function(){b.focus();},50);return b;}
+  function table(){
+    var rows=board(),t=el('table',rows.length>7?'many':''),done=round();
+    t.appendChild(el('tr','',[el('th'),el('th','','Player')].concat(
+      ROUNDS.slice(0,done+1).map(function(r){return el('th','',r);}),el('th','','Total'))));
+    rows.slice(0,14).forEach(function(p){
+      t.appendChild(el('tr','',[el('td','gold',rank(p)),el('td','',p.n)].concat(
+        range(done+1).map(function(r){return el('td','dim',p.r[r]);}),el('td','gold',total(p)))));
+    });
+    return t;
+  }
+  function options(q,reveal){
+    var votes=[0,0,0,0];Object.keys(G.answers).forEach(function(k){votes[G.answers[k].c]++;});
+    return el('div','opts',q.o.map(function(o,n){
+      return el('div','a'+n+(reveal&&n!==q.c?' wrong':''),[el('span','sym',SYM[n]),el('span','',o),
+        reveal?el('span','n',(n===q.c?'✓ ':'')+votes[n]):null]);}));
+  }
+  function render(){
+    var v=el('div','tv'),q=G.qs[G.i];clockEl=barEl=countEl=null;
+    if(G.phase==='lobby'){
+      var link=location.origin+location.pathname+'?r='+G.code+(param('ws')?'&ws='+encodeURIComponent(param('ws')):'');
+      var qr=qrcode(0,'M');qr.addData(link);qr.make();
+      var box=el('div','qr');box.innerHTML=qr.createSvgTag({cellSize:4,margin:2,scalable:true});
+      var start=btn('go','Start the quiz',next);start.disabled=!G.players.length;
+      v.appendChild(el('div','lobby',[box,el('div','',[
+        el('h1','','Family Quiz'),
+        el('p','dim','Scan with your phone camera to join'),
+        el('p','code gold',G.code),
+        el('div','names',G.players.length?G.players.map(function(p){return el('span','',p.n);}):el('p','dim','Waiting for players…')),
+        focus(start)])]));
+    }else if(G.phase==='intro'){
+      v.appendChild(el('div','mid',[el('p','gold','Round '+(round()+1)+' of 3'),el('h1','',ROUNDS[round()]),
+        el('p','dim','5 questions. Faster right answers score more.')]));
+    }else if(G.phase==='question'||G.phase==='reveal'){
+      var rev=G.phase==='reveal';
+      clockEl=el('div','clock gold');countEl=el('span','dim');
+      v.appendChild(el('div','top',[el('div','',[ROUNDS[round()]+' ',el('span','dim','Question '+(G.i%PER_ROUND+1)+' of 5')]),clockEl]));
+      if(!rev){barEl=el('i');v.appendChild(el('div','bar',barEl));}
+      v.appendChild(el('div','question',q.q));
+      v.appendChild(options(q,rev));
+      v.appendChild(el('div','fact',rev?q.f:countEl));
+      if(!rev)count();
+    }else if(G.phase==='board'){
+      v.appendChild(el('h1','','Scores after round '+(round()+1)));v.appendChild(table());
+      v.appendChild(el('div','foot',[el('span','dim','Next: '+ROUNDS[round()+1]),focus(btn('go','Next round',next))]));
+    }else{
+      var top=G.players.filter(function(p){return rank(p)===1;}).map(function(p){return p.n;});
+      v.appendChild(el('h1','',top.length>1?'It’s a tie: '+top.join(' & '):(top[0]||'Nobody')+' wins!'));
+      v.appendChild(table());
+      v.appendChild(el('div','foot',[btn('go','New game code',newRoom),focus(btn('go','Play again',next))]));
+    }
+    show(v);tick();
+  }
+  function tick(){
+    if(G.phase!=='question'||!clockEl)return;
+    var left=Math.max(0,QTIME-elapsed());
+    clockEl.textContent=Math.ceil(left/1000);barEl.style.transform='scaleX('+left/QTIME+')';
+  }
+  setInterval(function(){
+    tick();
+    if(Date.now()-lastTick>2000){lastTick=Date.now();push();}
+  },100);
+
+  net=connect(G.code,onMsg,push);
+  // After a refresh, carry on. An interrupted question starts again.
+  if(G.phase==='question')go('question');else{render();schedule();}
+}
+
+/* ================= Phone ================= */
+function player(room){
+  var me=load('quiz-me')||{id:Math.random().toString(36).slice(2)+Date.now().toString(36),n:''};
+  var net,S=null,qi=null,start=0,mine=null,key='',heard=0;
+  save('quiz-me',me);
+
+  function hello(){if(net)net.send('hello',{id:me.id,n:me.n});}
+  function answer(){net.send('answer',{id:me.id,i:mine.i,c:mine.c,ms:mine.ms});}
+  function join(){
+    var inp=el('input');inp.value=me.n;inp.maxLength=14;inp.placeholder='Your name';inp.setAttribute('aria-label','Your name');
+    var f=el('form','ph',[el('h1','','Family Quiz'),el('p','dim','Game '+room),inp,el('button','go','Join')]);
+    f.onsubmit=function(e){
+      e.preventDefault();if(!inp.value.trim()){inp.focus();return;}
+      me.n=inp.value.trim();save('quiz-me',me);
+      show(el('div','ph',el('h1','','Joining…')));
+      net=connect(room,onMsg,hello);
+      setInterval(function(){
+        hello();
+        if(!S&&heard===0&&!banner)trouble('No game found yet. Is the quiz open on the TV?');
+      },5000);
+      awake();document.addEventListener('visibilitychange',function(){if(!document.hidden){awake();hello();}});
+    };
+    show(f);
+  }
+  function awake(){try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){});}catch(e){}}
+  function onMsg(ev,s){
+    if(ev!=='state')return;
+    if(!heard){heard=1;trouble('');}
+    S=s;
+    if(s.ph==='question'){
+      if(qi!==s.i||s.el<start.el){qi=s.i;mine=null;start={t:Date.now()-s.el,el:s.el};}
+      start.el=s.el;
+      // Resend until the TV confirms it.
+      if(mine&&s.done.indexOf(me.id)<0)answer();
+    }else qi=null;
+    render();
+  }
+  function render(){
+    var p=S.pl.filter(function(x){return x.id===me.id;})[0];
+    if(!p){hello();return;}
+    var cap=S.cap===me.id,k=[S.ph,S.i,cap,p.t,mine&&mine.c,S.ph==='question'?start.t:0].join('|');
+    if(k===key)return;key=k;
+    var v=el('div','ph');
+    function put(){[].slice.call(arguments).forEach(function(x){if(x)v.appendChild(x);});}
+    function nextBtn(label){return cap?btn('go',label,function(){net.send('next',{id:me.id,ph:S.ph});}):null;}
+    if(S.ph!=='lobby')put(el('div','top',[el('span','',p.n),el('span','gold',p.t+' points')]));
+    if(S.ph==='lobby')put(el('h1','','You’re in, '+p.n+'!'),
+      el('p','dim',cap?'You’re the quizmaster. Start when everyone has joined.':'Watch the TV. The quiz starts soon.'),nextBtn('Start the quiz'));
+    if(S.ph==='intro')put(el('p','gold','Round '+(S.rn+1)),el('h1','',ROUNDS[S.rn]),el('p','dim','Get ready…'));
+    if(S.ph==='question')put(el('p','q',S.q),el('div','pick',S.o.map(function(o,n){
+      var b=btn('a'+n+(mine&&mine.c===n?' mine':''),[el('span','sym',SYM[n]),o],function(){
+        if(mine||Date.now()-start.t>QTIME)return;
+        mine={i:S.i,c:n,ms:Date.now()-start.t};answer();render();});
+      b.disabled=!!mine;return b;})),mine?el('p','dim','Locked in. Look at the TV.'):null);
+    if(S.ph==='reveal'){
+      var r=S.res[me.id];
+      put(el('h1','',!r?'Out of time':r.p?'Correct!':'Not this time'),
+        r&&r.p?el('p','huge gold','+'+r.p):el('p','',['The answer was ',el('span','gold',S.o[S.c])]));
+    }
+    if(S.ph==='board')put(el('h1','','End of round '+(S.rn+1)),el('p','huge gold','#'+p.k),el('p','dim','of '+S.pl.length+' players'),nextBtn('Next round'));
+    if(S.ph==='final')put(el('h1','',p.k===1?'You won!':'You finished'),el('p','huge gold','#'+p.k),el('p','dim','of '+S.pl.length+' players'),nextBtn('Play again'));
+    show(v);
+  }
+  join();
+}
+
+var room=param('r').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
+if(room)player(room);else host();
+})();
+</script>
+</body>
+</html>
