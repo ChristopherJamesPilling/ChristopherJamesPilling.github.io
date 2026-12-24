@@ -49,6 +49,7 @@ td,th{padding:1vh 2vh;text-align:right}
 td:nth-child(2),th:nth-child(2){text-align:left;width:45%}
 td{border-top:2px solid var(--panel)}
 .many{font-size:2.9vh}.many td,.many th{padding:.5vh 2vh}
+.restart{position:fixed;left:5vw;bottom:1vh;background:none;color:var(--dim);font-size:2.2vh;padding:.4vh 1vh}
 .foot{margin-top:auto;display:flex;justify-content:space-between;align-items:center}
 
 /* Phone */
@@ -243,6 +244,13 @@ function host(){
     else if(G.phase==='board'){G.i++;go('intro');}
     else if(G.phase==='final'){G.players=active();G.players.forEach(function(p){p.r=[0,0,0,0];});G.i=0;go('lobby');}
   }
+  // Back to the lobby with the same players and code. Needs two presses.
+  function restartBtn(){
+    var sure=false,b=btn('restart','Restart',function(){
+      if(!sure){sure=true;b.textContent='Press again to restart';return;}
+      G.players=active();G.players.forEach(function(p){p.r=[0,0,0,0];});G.i=0;go('lobby');});
+    return b;
+  }
   function newRoom(){localStorage.removeItem('quiz-host');location.reload();}
 
   function onMsg(ev,m){
@@ -325,6 +333,7 @@ function host(){
       v.appendChild(table());
       v.appendChild(el('div','foot',[btn('go','New game code',newRoom),focus(btn('go','Play again',next))]));
     }
+    if(G.phase!=='lobby'&&G.phase!=='final')v.appendChild(restartBtn());
     show(v);tick();
   }
   function tick(){
