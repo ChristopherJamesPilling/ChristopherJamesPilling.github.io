@@ -42,6 +42,9 @@ button:focus{outline:.2em solid #fff;outline-offset:.15em}
 .opts div{border-radius:1.5vh;padding:0 3vh;height:14vh;display:flex;align-items:center;font-size:4.6vh}
 .opts .n{margin-left:auto;padding-left:1em}
 .opts .wrong{opacity:.28}
+.photo{flex:1;min-height:0;margin:2vh 0;background:center/contain no-repeat}
+.opts.row{grid-template-columns:repeat(4,1fr)}.opts.row div{height:10vh}
+.ph .gap{margin-top:36px}
 .fact{text-align:center;min-height:6vh;margin-top:2vh}
 table{width:100%;border-collapse:collapse;margin:3vh 0;font-size:4.2vh}
 th{font-size:2.8vh;color:var(--dim);font-weight:400}
@@ -77,42 +80,40 @@ td{border-top:2px solid var(--panel)}
 var SB_URL='https://jlhaayzjalyrzaosqvfx.supabase.co', SB_KEY='sb_publishable_DxRHiiudrTyHTR3-1BW0OA_CDY6LQFb';
 
 /* ---------- Questions: first option is the right answer; order is shuffled in play ---------- */
-var ROUNDS=['General knowledge','Geography','Random','Bonus'];
-// Asked last in every game, with the options in this order. c is the right answer (0 = first).
-var BONUS={q:'Who has the biggest boots?',o:['Katherine Kloggs','Biddy Big Boots','Richard Reeboks','Maddie Martins'],c:1,f:'The clue was in the name.'};
+var ROUNDS=['General knowledge','Geography','Random','Guess the year'];
 var BANK=[[
- ['Which element has the chemical symbol W?',['Tungsten','Titanium','Tin','Tellurium'],'The W comes from its other name, wolfram.'],
- ['Who painted The Night Watch?',['Rembrandt','Johannes Vermeer','Vincent van Gogh','Frans Hals'],'It hangs in the Rijksmuseum in Amsterdam.'],
- ['In which year did the Berlin Wall fall?',['1989','1987','1990','1991'],'It was opened on 9 November 1989.'],
- ['Which planet has the shortest day?',['Jupiter','Mercury','Mars','Neptune'],'Jupiter spins once in just under 10 hours.'],
- ['Who wrote Frankenstein?',['Mary Shelley','Bram Stoker','Emily Brontë','Edgar Allan Poe'],'She began writing it aged 18.'],
- ['How many bones does a typical adult human have?',['206','186','226','246'],'Babies have more. Some fuse as we grow.'],
- ['Which Shakespeare play features the magician Prospero?',['The Tempest','Macbeth','Twelfth Night','King Lear'],'He is the exiled Duke of Milan.'],
- ['Which gas makes up most of Earth\'s atmosphere?',['Nitrogen','Oxygen','Carbon dioxide','Argon'],'It is about 78% of dry air.'],
- ['What number is the Roman numeral D?',['500','50','100','1000'],'C is 100 and M is 1000.'],
- ['How many strings does a standard violin have?',['4','5','6','3'],'They are tuned to G, D, A and E.']
+ ['Which blood type is the universal donor for red cells?',['O negative','AB positive','A positive','B negative'],'It is the go-to blood type in emergencies.'],
+ ['Who composed The Four Seasons?',['Vivaldi','Mozart','Bach','Handel'],'They are four violin concertos, one for each season.'],
+ ['How many squares of the smallest size are on a chessboard?',['64','48','72','100'],'Eight rows of eight.'],
+ ['Which metal is liquid at normal room temperature?',['Mercury','Lead','Zinc','Silver'],'It freezes at about minus 39°C.'],
+ ['Who was the first woman to win a Nobel Prize?',['Marie Curie','Dorothy Hodgkin','Mother Teresa','Jane Addams'],'She went on to win a second one.'],
+ ['In which year did the Titanic sink?',['1912','1905','1915','1921'],'It was on its first voyage.'],
+ ['Who wrote Nineteen Eighty-Four?',['George Orwell','Aldous Huxley','Ray Bradbury','H. G. Wells'],'George Orwell was the pen name of Eric Blair.'],
+ ['Which is the hottest planet in the solar system?',['Venus','Mercury','Mars','Jupiter'],'Its thick atmosphere traps the heat.'],
+ ['Who was married to Henry VIII when he died?',['Catherine Parr','Anne of Cleves','Jane Seymour','Catherine Howard'],'She was his sixth wife.'],
+ ['What is the smallest prime number?',['2','1','3','5'],'It is also the only even one.']
 ],[
- ['What is the capital of Australia?',['Canberra','Sydney','Melbourne','Perth'],'It was purpose-built as the capital.'],
- ['Counting overseas territories, which country has the most time zones?',['France','Russia','United States','United Kingdom'],'France has 12, thanks to its territories.'],
- ['Which river flows through Budapest?',['Danube','Rhine','Elbe','Vistula'],'It divides Buda from Pest.'],
- ['Mount Kilimanjaro is in which country?',['Tanzania','Kenya','Uganda','Ethiopia'],'It is the highest mountain in Africa.'],
- ['What is the largest US state by area?',['Alaska','Texas','California','Montana'],'It is more than twice the size of Texas.'],
- ['Which African country was once known as Abyssinia?',['Ethiopia','Sudan','Somalia','Ghana'],'Its capital is Addis Ababa.'],
- ['Which country has coasts on both the Caspian Sea and the Persian Gulf?',['Iran','Iraq','Turkey','Saudi Arabia'],'The Caspian is to its north and the Gulf to its south.'],
- ['What is the capital of New Zealand?',['Wellington','Auckland','Christchurch','Dunedin'],'It sits at the southern tip of the North Island.'],
- ['Which strait separates Spain from Morocco?',['Gibraltar','Bosphorus','Hormuz','Messina'],'It is about 14 km wide at its narrowest.'],
- ['What is the smallest country in the world by area?',['Vatican City','Monaco','San Marino','Liechtenstein'],'It covers less than half a square kilometre.']
+ ['What is the capital of Turkey?',['Ankara','Istanbul','Izmir','Antalya'],'It became the capital in 1923.'],
+ ['Which country has the longest coastline?',['Canada','Australia','Indonesia','Russia'],'Its thousands of islands help.'],
+ ['In which country is Machu Picchu?',['Peru','Bolivia','Ecuador','Chile'],'It sits high in the Andes.'],
+ ['What is the capital of Brazil?',['Brasília','Rio de Janeiro','São Paulo','Salvador'],'It was purpose-built and opened in 1960.'],
+ ['Mauritius is an island in which ocean?',['Indian','Atlantic','Pacific','Southern'],'It was once home to the dodo.'],
+ ['What is the highest mountain in the UK?',['Ben Nevis','Snowdon','Scafell Pike','Slieve Donard'],'It is 1,345 metres high.'],
+ ['Which city lies in both Europe and Asia?',['Istanbul','Cairo','Athens','Moscow'],'The Bosphorus runs through it.'],
+ ['Which desert stretches across southern Mongolia?',['Gobi','Atacama','Kalahari','Namib'],'It reaches into northern China too.'],
+ ['Reykjavik is the capital of which country?',['Iceland','Greenland','Finland','Estonia'],'It is the most northerly capital of any independent country.'],
+ ['Which country uses the złoty?',['Poland','Czechia','Hungary','Romania'],'The name means golden.']
 ],[
- ['What is a group of flamingos called?',['A flamboyance','A blush','A parade','A balance'],'Well, look at them.'],
- ['What shape is wombat poo?',['Cubes','Spirals','Rings','Pyramids'],'Wombats are the only animals known to do this.'],
- ['What is the national animal of Scotland?',['Unicorn','Red deer','Golden eagle','Highland cow'],'It has been a Scottish symbol for centuries.'],
- ['Which of these is NOT a reindeer in "A Visit from St. Nicholas"?',['Rudolph','Comet','Vixen','Cupid'],'Rudolph only arrived in 1939.'],
- ['Botanically, which of these is a berry?',['Banana','Strawberry','Raspberry','Blackberry'],'The three with "berry" in the name are not.'],
- ['Which company began by making playing cards in 1889?',['Nintendo','Hasbro','Sega','Mattel'],'It started out in Kyoto, Japan.'],
- ['What colour is a polar bear\'s skin?',['Black','White','Pink','Grey'],'The fur is see-through and only looks white.'],
- ['How many hearts does an octopus have?',['3','1','2','8'],'It has blue blood too.'],
- ['Arachibutyrophobia is the fear of what sticking to the roof of your mouth?',['Peanut butter','Toffee','Chewing gum','Honey'],'Try saying it with a mouthful.'],
- ['How many dots are there in total on two standard dice?',['42','36','40','48'],'Each one has 21.']
+ ['What is a baby hedgehog called?',['Hoglet','Kit','Pup','Cub'],'They are born with their spines under the skin.'],
+ ['What is a group of crows called?',['A murder','A parliament','A gaggle','A flotilla'],'A parliament is a group of owls.'],
+ ['Which was the first toy advertised on American TV?',['Mr. Potato Head','Barbie','Slinky','Etch A Sketch'],'That was in 1952. You had to bring your own potato.'],
+ ['What is the tip of a shoelace called?',['Aglet','Ferrule','Grommet','Eyelet'],'The holes are the eyelets.'],
+ ['How many sides does a 50p coin have?',['7','6','8','9'],'It was the first seven-sided coin in the world.'],
+ ['What is the dot over a lower-case i called?',['Tittle','Serif','Pip','Tilde'],'The dot over a j has the same name.'],
+ ['What colour is an aeroplane\'s black box?',['Orange','Black','Yellow','Red'],'Bright orange is easier to find.'],
+ ['Which fruit is about a quarter air, which helps it float?',['Apple','Mango','Grape','Cherry'],'That is why apple bobbing works.'],
+ ['Which taste can cats not detect?',['Sweet','Bitter','Sour','Savoury'],'They lack a working gene for it.'],
+ ['Which country began the tradition of decorated Christmas trees at home?',['Germany','Norway','England','Sweden'],'Queen Victoria\'s family made them fashionable in Britain.']
 ]];
 var PER_ROUND=5, QTIME=20000, GRACE=1200, SYM=['▲','◆','●','■'];
 
@@ -174,16 +175,17 @@ function connect(room,onMsg,onUp){
 
 /* ================= TV ================= */
 function host(){
-  var G=load('quiz-host'),net,qStart=0,timers=[],clockEl,barEl,countEl,lastTick=0;
+  var G=load('quiz-host'),PH=[],photoMsg='',net,qStart=0,timers=[],clockEl,barEl,countEl,lastTick=0;
+  if(G&&G.v!==2)G=null;
   if(!G||Date.now()-G.at>3*3600000||G.phase==='final')G=fresh();
 
   function fresh(){
     var L='BCDFGHJKLMNPQRSTVWXZ',code='';
     range(4).forEach(function(){code+=L.charAt(Math.floor(Math.random()*L.length));});
-    return {code:code,players:[],qs:[],i:0,phase:'lobby',answers:{},at:Date.now()};
+    return {v:2,code:code,players:[],qs:[],i:0,phase:'lobby',answers:{},at:Date.now()};
   }
   function pickQuestions(){
-    var used=load('quiz-used')||[[],[],[]],out=[];
+    var used=load('quiz-used-2')||[[],[],[]],out=[];
     BANK.forEach(function(bank,r){
       var left=range(bank.length).filter(function(n){return used[r].indexOf(n)<0;});
       if(left.length<PER_ROUND){used[r]=[];left=range(bank.length);}
@@ -193,11 +195,36 @@ function host(){
         out.push({q:bank[n][0],o:order.map(function(x){return bank[n][1][x];}),c:order.indexOf(0),f:bank[n][2]});
       });
     });
-    save('quiz-used',used);
-    out.push(BONUS);
+    save('quiz-used-2',used);
+    shuffle(PH).slice(0,10).forEach(function(p){
+      var o=years(p.taken_year);
+      out.push({q:'What year is this photo from?',o:o,c:o.indexOf(String(p.taken_year)),f:p.taken_year+(p.note?': '+p.note:''),id:p.id});
+    });
     return out;
   }
-  function round(){return Math.floor(G.i/PER_ROUND);}
+  // The real year plus three nearby ones, never in the future, oldest first.
+  function years(y){
+    var now=Math.max(y,new Date().getFullYear()),near=[];
+    for(var d=2;d<=12;d++){near.push(y-d);if(y+d<=now)near.push(y+d);}
+    return shuffle(near).slice(0,3).concat(y).sort(function(a,b){return a-b;}).map(String);
+  }
+  function loadPhotos(pass,done){
+    var x=new XMLHttpRequest(),over=false;
+    function end(msg,rows){if(over)return;over=true;photoMsg=msg;if(rows){PH=rows;save('quiz-key',pass);}done();}
+    x.open('POST',SB_URL+'/rest/v1/rpc/quiz_photos');
+    x.setRequestHeader('apikey',SB_KEY);x.setRequestHeader('Content-Type','application/json');
+    x.timeout=20000;
+    x.onload=function(){
+      var d=null;try{d=JSON.parse(x.responseText);}catch(e){}
+      if(x.status===200&&d)end(d.length?'':'There are no photos yet',d);
+      else end(d&&d.message==='wrong passcode'?'That passcode is not right':'The photos did not load. Try again');
+    };
+    x.onerror=x.ontimeout=function(){end('The photos did not load. Try again');};
+    x.send(JSON.stringify({pass:pass}));
+  }
+  function round(){return Math.min(3,Math.floor(G.i/PER_ROUND));}
+  function count3(){return Math.max(0,G.qs.length-3*PER_ROUND);}
+  function where(){return 'Question '+(G.i-round()*PER_ROUND+1)+' of '+(round()===3?count3():PER_ROUND);}
   function find(id){return G.players.filter(function(p){return p.id===id;})[0];}
   function active(){return G.players.filter(function(p){return Date.now()-(p.seen||0)<16000;});}
   function total(p){return p.r.reduce(function(a,b){return a+b;},0);}
@@ -209,6 +236,7 @@ function host(){
   function state(){
     var cap=active()[0],s={ph:G.phase,i:G.i,rn:round(),cap:cap?cap.id:'',
       pl:G.players.map(function(p){return {id:p.id,n:p.n,t:total(p),k:rank(p)};})};
+    if(G.phase==='lobby'){s.np=PH.length;s.pm=photoMsg;}
     var q=G.qs[G.i];
     if(G.phase==='question'){s.q=q.q;s.o=q.o;s.el=elapsed();s.done=Object.keys(G.answers);}
     if(G.phase==='reveal'){s.c=q.c;s.o=q.o;s.res=G.res;}
@@ -227,7 +255,7 @@ function host(){
     if(G.phase==='intro')after(4500,function(){go('question');});
     if(G.phase==='question')after(QTIME+GRACE,function(){go('reveal');});
     if(G.phase==='reveal')after(7000,function(){
-      if((G.i+1)%PER_ROUND===0||G.i+1===G.qs.length)go(G.i+1===G.qs.length?'final':'board');
+      if(G.i+1===G.qs.length||(round()<3&&(G.i+1)%PER_ROUND===0))go(G.i+1===G.qs.length?'final':'board');
       else{G.i++;go('question');}
     });
   }
@@ -277,6 +305,7 @@ function host(){
       count();push();
       if(active().every(function(x){return G.answers[x.id];}))after(600,function(){go('reveal');});
     }
+    if(ev==='unlock'&&G.phase==='lobby'&&typeof m.k==='string'){var u=active()[0];if(u&&u.id===p.id)loadPhotos(m.k.slice(0,60),function(){if(G.phase==='lobby')render();push();});}
     if(ev==='next'&&m.ph===G.phase){var c=active()[0];if(c&&c.id===p.id)next();}
   }
 
@@ -310,23 +339,27 @@ function host(){
         el('p','dim','Scan with your phone camera to join'),
         el('p','code gold',G.code),
         el('div','names',G.players.length?G.players.map(function(p){return el('span','',p.n);}):el('p','dim','Waiting for players…')),
+        el('p','dim',PH.length?PH.length+' photos ready for the final round':'No photo round yet. Unlock it on the first player’s phone.'),el('br'),
         focus(start)])]));
     }else if(G.phase==='intro'){
-      v.appendChild(el('div','mid',round()===3?[el('p','gold','One last chance for points'),el('h1','','Bonus question')]:
-        [el('p','gold','Round '+(round()+1)+' of 3'),el('h1','',ROUNDS[round()]),
-        el('p','dim','5 questions. Faster right answers score more.')]));
+      v.appendChild(el('div','mid',[el('p','gold','Round '+(round()+1)+' of '+(count3()?4:3)),el('h1','',ROUNDS[round()]),
+        el('p','dim',(round()===3?count3()+' photos':'5 questions')+'. Faster right answers score more.')]));
     }else if(G.phase==='question'||G.phase==='reveal'){
       var rev=G.phase==='reveal';
       clockEl=el('div','clock gold');countEl=el('span','dim');
-      v.appendChild(el('div','top',[el('div','',[ROUNDS[round()]+' ',el('span','dim',round()===3?'question':'Question '+(G.i%PER_ROUND+1)+' of 5')]),clockEl]));
+      v.appendChild(el('div','top',[el('div','',[ROUNDS[round()]+' ',el('span','dim',where())]),clockEl]));
       if(!rev){barEl=el('i');v.appendChild(el('div','bar',barEl));}
-      v.appendChild(el('div','question',q.q));
-      v.appendChild(options(q,rev));
+      var ph=q.id&&PH.filter(function(x){return x.id===q.id;})[0],op=options(q,rev);
+      if(ph){
+        var pic=el('div','photo');pic.style.backgroundImage='url("data:image/jpeg;base64,'+ph.image_base64.replace(/[^A-Za-z0-9+\/=]/g,'')+'")';
+        v.appendChild(pic);op.className+=' row';
+      }else v.appendChild(el('div','question',q.q));
+      v.appendChild(op);
       v.appendChild(el('div','fact',rev?q.f:countEl));
       if(!rev)count();
     }else if(G.phase==='board'){
       v.appendChild(el('h1','','Scores after round '+(round()+1)));v.appendChild(table());
-      v.appendChild(el('div','foot',[el('span','dim',round()===2?'One more to go':'Next: '+ROUNDS[round()+1]),focus(btn('go',round()===2?'Bonus question':'Next round',next))]));
+      v.appendChild(el('div','foot',[el('span','dim','Next: '+ROUNDS[round()+1]),focus(btn('go','Next round',next))]));
     }else{
       var top=G.players.filter(function(p){return rank(p)===1;}).map(function(p){return p.n;});
       v.appendChild(el('h1','',top.length>1?'It’s a tie: '+top.join(' & '):(top[0]||'Nobody')+' wins!'));
@@ -348,7 +381,9 @@ function host(){
 
   net=connect(G.code,onMsg,push);
   // After a refresh, carry on. An interrupted question starts again.
-  if(G.phase==='question')go('question');else{render();schedule();}
+  function resume(){if(G.phase==='question')go('question');else{render();push();schedule();}}
+  var key=load('quiz-key');
+  if(key)loadPhotos(key,function(){photoMsg='';resume();});else resume();
 }
 
 /* ================= Phone ================= */
@@ -375,6 +410,15 @@ function player(room){
     };
     show(f);
   }
+  function unlock(){
+    if(S.np)return el('p','dim gap',S.np+' photos are ready for the final round.');
+    var inp=el('input');inp.placeholder='Photo passcode';inp.setAttribute('aria-label','Photo passcode');inp.setAttribute('autocapitalize','none');
+    var b=el('button','go','Unlock photos'),f=el('form','gap',[el('p','dim',S.pm||'Want the photo round? Enter the passcode first.'),inp,b]);
+    f.onsubmit=function(e){e.preventDefault();if(!inp.value.trim())return;
+      b.textContent='Loading…';setTimeout(function(){b.textContent='Unlock photos';},8000);
+      net.send('unlock',{id:me.id,k:inp.value.trim()});};
+    return f;
+  }
   function awake(){try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(function(){});}catch(e){}}
   function onMsg(ev,s){
     if(ev!=='state')return;
@@ -391,15 +435,15 @@ function player(room){
   function render(){
     var p=S.pl.filter(function(x){return x.id===me.id;})[0];
     if(!p){hello();return;}
-    var cap=S.cap===me.id,k=[S.ph,S.i,cap,p.t,mine&&mine.c,S.ph==='question'?start.t:0].join('|');
+    var cap=S.cap===me.id,k=[S.ph,S.i,cap,p.t,mine&&mine.c,S.ph==='question'?start.t:0,S.np,S.pm].join('|');
     if(k===key)return;key=k;
     var v=el('div','ph');
     function put(){[].slice.call(arguments).forEach(function(x){if(x)v.appendChild(x);});}
     function nextBtn(label){return cap?btn('go',label,function(){net.send('next',{id:me.id,ph:S.ph});}):null;}
     if(S.ph!=='lobby')put(el('div','top',[el('span','',p.n),el('span','gold',p.t+' points')]));
     if(S.ph==='lobby')put(el('h1','','You’re in, '+p.n+'!'),
-      el('p','dim',cap?'You’re the quizmaster. Start when everyone has joined.':'Watch the TV. The quiz starts soon.'),nextBtn('Start the quiz'));
-    if(S.ph==='intro')put(el('p','gold',S.rn===3?'Last one':'Round '+(S.rn+1)),el('h1','',S.rn===3?'Bonus question':ROUNDS[S.rn]),el('p','dim','Get ready…'));
+      el('p','dim',cap?'You’re the quizmaster. Start when everyone has joined.':'Watch the TV. The quiz starts soon.'),nextBtn('Start the quiz'),cap?unlock():null);
+    if(S.ph==='intro')put(el('p','gold','Round '+(S.rn+1)),el('h1','',ROUNDS[S.rn]),el('p','dim','Get ready…'));
     if(S.ph==='question')put(el('p','q',S.q),el('div','pick',S.o.map(function(o,n){
       var b=btn('a'+n+(mine&&mine.c===n?' mine':''),[el('span','sym',SYM[n]),o],function(){
         if(mine||Date.now()-start.t>QTIME)return;
@@ -410,7 +454,7 @@ function player(room){
       put(el('h1','',!r?'Out of time':r.p?'Correct!':'Not this time'),
         r&&r.p?el('p','huge gold','+'+r.p):el('p','',['The answer was ',el('span','gold',S.o[S.c])]));
     }
-    if(S.ph==='board')put(el('h1','','End of round '+(S.rn+1)),el('p','huge gold','#'+p.k),el('p','dim','of '+S.pl.length+' players'),nextBtn(S.rn===2?'Bonus question':'Next round'));
+    if(S.ph==='board')put(el('h1','','End of round '+(S.rn+1)),el('p','huge gold','#'+p.k),el('p','dim','of '+S.pl.length+' players'),nextBtn('Next round'));
     if(S.ph==='final')put(el('h1','',p.k===1?'You won!':'You finished'),el('p','huge gold','#'+p.k),el('p','dim','of '+S.pl.length+' players'),nextBtn('Play again'));
     show(v);
   }
