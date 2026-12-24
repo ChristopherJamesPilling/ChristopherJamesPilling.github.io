@@ -76,7 +76,9 @@ td{border-top:2px solid var(--panel)}
 var SB_URL='https://jlhaayzjalyrzaosqvfx.supabase.co', SB_KEY='sb_publishable_DxRHiiudrTyHTR3-1BW0OA_CDY6LQFb';
 
 /* ---------- Questions: first option is the right answer; order is shuffled in play ---------- */
-var ROUNDS=['General knowledge','Geography','Random'];
+var ROUNDS=['General knowledge','Geography','Random','Bonus'];
+// Asked last in every game, with the options in this order. c is the right answer (0 = first).
+var BONUS={q:'Who has the biggest boots?',o:['Katherine Kloggs','Biddy Big Boots','Richard Reeboks','Maddie Martins'],c:1,f:'The clue was in the name.'};
 var BANK=[[
  ['Which element has the chemical symbol W?',['Tungsten','Titanium','Tin','Tellurium'],'The W comes from its other name, wolfram.'],
  ['Who painted The Night Watch?',['Rembrandt','Johannes Vermeer','Vincent van Gogh','Frans Hals'],'It hangs in the Rijksmuseum in Amsterdam.'],
@@ -191,12 +193,13 @@ function host(){
       });
     });
     save('quiz-used',used);
+    out.push(BONUS);
     return out;
   }
   function round(){return Math.floor(G.i/PER_ROUND);}
   function find(id){return G.players.filter(function(p){return p.id===id;})[0];}
   function active(){return G.players.filter(function(p){return Date.now()-(p.seen||0)<16000;});}
-  function total(p){return p.r[0]+p.r[1]+p.r[2];}
+  function total(p){return p.r.reduce(function(a,b){return a+b;},0);}
   function board(){return G.players.slice().sort(function(a,b){return total(b)-total(a);});}
   function rank(p){return 1+G.players.filter(function(x){return total(x)>total(p);}).length;}
   function after(ms,fn){timers.push(setTimeout(fn,ms));}
@@ -223,7 +226,7 @@ function host(){
     if(G.phase==='intro')after(4500,function(){go('question');});
     if(G.phase==='question')after(QTIME+GRACE,function(){go('reveal');});
     if(G.phase==='reveal')after(7000,function(){
-      if((G.i+1)%PER_ROUND===0)go(G.i+1===G.qs.length?'final':'board');
+      if((G.i+1)%PER_ROUND===0||G.i+1===G.qs.length)go(G.i+1===G.qs.length?'final':'board');
       else{G.i++;go('question');}
     });
   }
@@ -238,7 +241,7 @@ function host(){
   function next(){
     if(G.phase==='lobby'){if(!G.players.length)return;G.qs=pickQuestions();G.i=0;go('intro');}
     else if(G.phase==='board'){G.i++;go('intro');}
-    else if(G.phase==='final'){G.players=active();G.players.forEach(function(p){p.r=[0,0,0];});G.i=0;go('lobby');}
+    else if(G.phase==='final'){G.players=active();G.players.forEach(function(p){p.r=[0,0,0,0];});G.i=0;go('lobby');}
   }
   function newRoom(){localStorage.removeItem('quiz-host');location.reload();}
 
@@ -250,7 +253,7 @@ function host(){
         if(G.players.length>=20)return;
         var base=String(m.n||'Player').trim().slice(0,14)||'Player',n=base,k=2;
         while(G.players.some(function(x){return x.n.toLowerCase()===n.toLowerCase();}))n=base+' '+k++;
-        p={id:m.id.slice(0,40),n:n,r:[0,0,0]};G.players.push(p);
+        p={id:m.id.slice(0,40),n:n,r:[0,0,0,0]};G.players.push(p);
         p.seen=Date.now();save('quiz-host',G);
         if(G.phase==='lobby')render();
         push();
@@ -301,12 +304,13 @@ function host(){
         el('div','names',G.players.length?G.players.map(function(p){return el('span','',p.n);}):el('p','dim','Waiting for players…')),
         focus(start)])]));
     }else if(G.phase==='intro'){
-      v.appendChild(el('div','mid',[el('p','gold','Round '+(round()+1)+' of 3'),el('h1','',ROUNDS[round()]),
+      v.appendChild(el('div','mid',round()===3?[el('p','gold','One last chance for points'),el('h1','','Bonus question')]:
+        [el('p','gold','Round '+(round()+1)+' of 3'),el('h1','',ROUNDS[round()]),
         el('p','dim','5 questions. Faster right answers score more.')]));
     }else if(G.phase==='question'||G.phase==='reveal'){
       var rev=G.phase==='reveal';
       clockEl=el('div','clock gold');countEl=el('span','dim');
-      v.appendChild(el('div','top',[el('div','',[ROUNDS[round()]+' ',el('span','dim','Question '+(G.i%PER_ROUND+1)+' of 5')]),clockEl]));
+      v.appendChild(el('div','top',[el('div','',[ROUNDS[round()]+' ',el('span','dim',round()===3?'question':'Question '+(G.i%PER_ROUND+1)+' of 5')]),clockEl]));
       if(!rev){barEl=el('i');v.appendChild(el('div','bar',barEl));}
       v.appendChild(el('div','question',q.q));
       v.appendChild(options(q,rev));
@@ -314,7 +318,7 @@ function host(){
       if(!rev)count();
     }else if(G.phase==='board'){
       v.appendChild(el('h1','','Scores after round '+(round()+1)));v.appendChild(table());
-      v.appendChild(el('div','foot',[el('span','dim','Next: '+ROUNDS[round()+1]),focus(btn('go','Next round',next))]));
+      v.appendChild(el('div','foot',[el('span','dim',round()===2?'One more to go':'Next: '+ROUNDS[round()+1]),focus(btn('go',round()===2?'Bonus question':'Next round',next))]));
     }else{
       var top=G.players.filter(function(p){return rank(p)===1;}).map(function(p){return p.n;});
       v.appendChild(el('h1','',top.length>1?'It’s a tie: '+top.join(' & '):(top[0]||'Nobody')+' wins!'));
@@ -386,7 +390,7 @@ function player(room){
     if(S.ph!=='lobby')put(el('div','top',[el('span','',p.n),el('span','gold',p.t+' points')]));
     if(S.ph==='lobby')put(el('h1','','You’re in, '+p.n+'!'),
       el('p','dim',cap?'You’re the quizmaster. Start when everyone has joined.':'Watch the TV. The quiz starts soon.'),nextBtn('Start the quiz'));
-    if(S.ph==='intro')put(el('p','gold','Round '+(S.rn+1)),el('h1','',ROUNDS[S.rn]),el('p','dim','Get ready…'));
+    if(S.ph==='intro')put(el('p','gold',S.rn===3?'Last one':'Round '+(S.rn+1)),el('h1','',S.rn===3?'Bonus question':ROUNDS[S.rn]),el('p','dim','Get ready…'));
     if(S.ph==='question')put(el('p','q',S.q),el('div','pick',S.o.map(function(o,n){
       var b=btn('a'+n+(mine&&mine.c===n?' mine':''),[el('span','sym',SYM[n]),o],function(){
         if(mine||Date.now()-start.t>QTIME)return;
@@ -397,7 +401,7 @@ function player(room){
       put(el('h1','',!r?'Out of time':r.p?'Correct!':'Not this time'),
         r&&r.p?el('p','huge gold','+'+r.p):el('p','',['The answer was ',el('span','gold',S.o[S.c])]));
     }
-    if(S.ph==='board')put(el('h1','','End of round '+(S.rn+1)),el('p','huge gold','#'+p.k),el('p','dim','of '+S.pl.length+' players'),nextBtn('Next round'));
+    if(S.ph==='board')put(el('h1','','End of round '+(S.rn+1)),el('p','huge gold','#'+p.k),el('p','dim','of '+S.pl.length+' players'),nextBtn(S.rn===2?'Bonus question':'Next round'));
     if(S.ph==='final')put(el('h1','',p.k===1?'You won!':'You finished'),el('p','huge gold','#'+p.k),el('p','dim','of '+S.pl.length+' players'),nextBtn('Play again'));
     show(v);
   }
